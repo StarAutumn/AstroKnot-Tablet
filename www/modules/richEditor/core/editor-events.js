@@ -253,10 +253,12 @@ export function bindEditorPostInit(editors) {
 
       container.insertBefore(searchWrap, container.firstChild);
 
-      // 平板端（Capacitor webview，无 window.api）：搜索栏左侧加 编辑/阅读模式切换。
+      // 平板端（Capacitor webview）：搜索栏左侧加 编辑/阅读模式切换。
+      // 注意不能用 !window.api 判断 —— 平板 shim 层会模拟 window.api；
+      // Capacitor 运行时会注入 window.Capacitor 全局对象，桌面 Electron 没有。
       // 阅读模式 editor.mode.set('readonly') → 编辑区 contenteditable=false，
       // 点击正文不再聚焦、不弹系统键盘；切回编辑模式恢复。
-      if (!window.api) {
+      if (window.Capacitor) {
         let readMode = false;
         const modeBtn = document.createElement('button');
         modeBtn.type = 'button';
