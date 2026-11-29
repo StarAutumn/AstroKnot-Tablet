@@ -269,7 +269,12 @@ export function bindEditorPostInit(editors) {
           const ed = state.tinyEditor;
           if (!ed) return;
           readMode = !readMode;
-          try { ed.mode.set(readMode ? 'readonly' : 'design'); } catch (err) { return; }
+          try {
+            // TinyMCE 7 的 mode.set('readonly') activate 为空实现，不改 DOM —— 必须直接切换 body contenteditable；
+            // options.set 同步内部只读标志，让命令/UI 状态一致
+            ed.options.set('readonly', readMode);
+            ed.getBody().setAttribute('contenteditable', readMode ? 'false' : 'true');
+          } catch (err) { return; }
           modeBtn.textContent = readMode ? '编辑模式' : '阅读模式';
           modeBtn.style.background = readMode ? '#2c6e7e' : '#07161f';
           if (readMode && document.activeElement && document.activeElement !== modeBtn) {
