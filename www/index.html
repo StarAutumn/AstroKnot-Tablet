@@ -1683,6 +1683,18 @@
                 title="重命名">✏️</button>
             <input type="text" id="contextRenameInput" placeholder="新名称" autocomplete="off"
                 style="display:none; flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:12px; font-size:13px; min-width:120px;">
+            <button id="contextNamePropsBtn"
+                style="background:none; border:none; color:#0ff; font-size:12px; cursor:pointer; padding:0 2px; margin-left:auto; white-space:nowrap;"
+                title="名称样式属性">名称属性 ▾</button>
+        </div>
+        <div id="namePropsSubMenu"
+            style="display:none; position:absolute; top:36px; right:12px; z-index:20; background:rgba(9,22,31,0.97); border:1px solid var(--panel-border); border-radius:10px; padding:8px 14px; flex-direction:column; gap:7px; box-shadow:0 4px 16px rgba(0,0,0,0.55); min-width:110px;">
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+                <input type="checkbox" id="namePropFont">字体</label>
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+                <input type="checkbox" id="namePropBold">加粗</label>
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+                <input type="checkbox" id="namePropUnderline">下划线</label>
         </div>
         <div id="crossLayerSection"
             style="display:none; border-top:1px solid var(--panel-border); padding-top:6px; margin-bottom:4px;">

@@ -3,7 +3,9 @@
 // ============================================================
 import { appState } from './module0_AppState.js';
 import { saveCurrentProjectData, renderProjectList } from './TreeData/index.js';
-import { updateNodeVisuals, addSingleTreeLine } from './VisualComponents/index.js';
+import { updateNodeVisuals, addSingleTreeLine, refreshNodeLabel } from './VisualComponents/index.js';
+import { invalidateNodeWidthCache } from './2DView/shared.js';
+import { getNameStyle } from './NodeNameStyle.js';
 import { showPrompt, showConfirm } from './module4_Confirm.js';
 import { showLineTooltip, hideLineTooltip } from './MoveMode/LineTooltip.js';
 import { clearSelected, setSelectedNode, getPrimarySelectedId, updateSelectionUI, deleteSelectedNodes, toggleChildren, startAddConnectionMode, startRemoveConnectionMode, cancelConnectionMode, showToast } from './SelectAndEdit/index.js';
@@ -166,6 +168,14 @@ export function showContextMenu(x, y, nodeId) {
   document.getElementById('contextRenameInput').style.display = 'none';
   document.getElementById('contextRenameInput').value = node.name;
 
+  // ── 名称属性子菜单：同步勾选状态并收起 ──
+  const _ns = getNameStyle(node);
+  document.getElementById('namePropFont').checked = !!_ns.font;
+  document.getElementById('namePropBold').checked = !!_ns.bold;
+  document.getElementById('namePropUnderline').checked = !!_ns.underline;
+  const _propsSubMenu = document.getElementById('namePropsSubMenu');
+  if (_propsSubMenu) _propsSubMenu.style.display = 'none';
+
   // 恢复被「鱼骨线多选精简菜单」隐藏的节点行（安全幂等，单节点菜单永远显示全部行）
   ['nodeSizeRow', 'ringSpeedRow', 'nodeShapeRow', 'node3DShapeRow',
    'cardModeRow', 'connectionRow', 'folderRow', 'opsRow',
@@ -301,6 +311,8 @@ export function hideContextMenu() {
   hideLineTooltip();
   const crossSection = document.getElementById('crossLayerSection');
   if (crossSection) crossSection.style.display = 'none';
+  const propsSubMenu = document.getElementById('namePropsSubMenu');
+  if (propsSubMenu) propsSubMenu.style.display = 'none';
   appState.contextTargetId = null;
   appState._isSidebarContextMenu = false;
 }
@@ -607,6 +619,38 @@ export function bindContextMenuEvents() {
     }
   });
   
+  // ── 名称属性：二级菜单（字体/加粗/下划线勾选） ──
+  const namePropsBtn = document.getElementById('contextNamePropsBtn');
+  const namePropsSubMenu = document.getElementById('namePropsSubMenu');
+  if (namePropsBtn && namePropsSubMenu) {
+    namePropsBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      namePropsSubMenu.style.display = namePropsSubMenu.style.display === 'flex' ? 'none' : 'flex';
+    });
+    const applyNameProps = withHistory(function () {
+      const id = appState.contextTargetId;
+      if (!id) return;
+      const patch = {
+        font: document.getElementById('namePropFont').checked,
+        bold: document.getElementById('namePropBold').checked,
+        underline: document.getElementById('namePropUnderline').checked
+      };
+      const ids = id === 'multi' ? Array.from(appState.selectedNodeIds) : [id];
+      for (const nid of ids) {
+        const node = appState.nodeMap.get(nid);
+        if (!node) continue;
+        node.nameStyle = { ...patch };
+        invalidateNodeWidthCache(nid);   // 2D 名称宽度缓存按新样式失效重建
+        refreshNodeLabel(nid);           // 3D 名字胶囊纹理重绘（含宽高比自适应）
+        if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
+      }
+    });
+    ['namePropFont', 'namePropBold', 'namePropUnderline'].forEach(function (chkId) {
+      const chk = document.getElementById(chkId);
+      if (chk) chk.addEventListener('change', applyNameProps);
+    });
+  }
+
   document.getElementById('toggleChildrenContextBtn').addEventListener('click', withHistory(function (e) {
     e.stopPropagation();
     e.preventDefault();          // 防止任何默认行为
