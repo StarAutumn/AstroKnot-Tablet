@@ -1,26 +1,47 @@
 // ============================================================
 //  节点名称样式：长按菜单「名称属性」设置项的共享绘制辅助
-//  数据存于 node.nameStyle = { font, bold, underline }（随树 JSON 持久化）
+//  数据存于 node.nameStyle = { fontFamily, bold, underline }
+//  fontFamily 为 FONT_OPTIONS 中的 value（'default'/'serif'/'kai'...），
+//  兼容旧数据的布尔 font:true（自动映射为 serif）
+//  （随树 JSON 持久化）
 //  作用范围：2D 节点名文字（2DView/render/node-renderers.js）、
 //  3D 名字胶囊纹理（VisualComponents/nodes/label-canvas.js）、
 //  2D 名称宽度测量（2DView/shared.js getNodeWidth）
 // ============================================================
 
-// 勾选「字体」后使用的衬线字体栈（与默认 system-ui 形成可辨识的区分）
-const SERIF_STACK = 'Georgia, "Times New Roman", "Songti SC", SimSun, serif';
 const SANS_STACK = 'system-ui, sans-serif';
 
-// 读取节点名称样式（未设置时返回全关的默认对象）
+// 名称字体选项：value 存入 nameStyle.fontFamily；stack 为 canvas font 字族
+export const NAME_FONT_OPTIONS = [
+  { value: 'default', label: '默认字体', stack: SANS_STACK },
+  { value: 'serif',   label: '宋体·衬线', stack: 'SimSun, "Songti SC", Georgia, serif' },
+  { value: 'kai',     label: '楷体',      stack: 'KaiTi, STKaiti, "AR PL UKai CN", cursive' },
+  { value: 'hei',     label: '黑体',      stack: 'SimHei, "PingFang SC", "Microsoft YaHei", sans-serif' },
+  { value: 'yahei',   label: '微软雅黑',  stack: '"Microsoft YaHei", "PingFang SC", sans-serif' },
+  { value: 'mono',    label: '等宽字体',  stack: 'Consolas, Menlo, "Courier New", monospace' },
+  { value: 'arial',   label: 'Arial',     stack: 'Arial, Helvetica, sans-serif' },
+  { value: 'georgia', label: 'Georgia',   stack: 'Georgia, "Times New Roman", serif' },
+  { value: 'comic',   label: '圆体·手写', stack: 'Comic Sans MS, "Yuanti SC", "YouYuan", sans-serif' }
+];
+
+// 读取节点名称样式（未设置时返回默认对象）
 export function getNameStyle(node) {
-  return (node && node.nameStyle) || { font: false, bold: false, underline: false };
+  return (node && node.nameStyle) || { fontFamily: 'default', bold: false, underline: false };
+}
+
+// 按样式解析字族（兼容旧布尔 font:true → serif）
+function resolveFamily(st) {
+  const v = st && (st.fontFamily || (st.font === true ? 'serif' : null));
+  if (!v || v === 'default') return SANS_STACK;
+  const opt = NAME_FONT_OPTIONS.find(o => o.value === v);
+  return opt ? opt.stack : SANS_STACK;
 }
 
 // 构造 canvas ctx.font 字符串；nodeOrStyle 可传节点对象或 nameStyle 对象
 export function buildNameFont(nodeOrStyle, px, baseWeight) {
   const st = nodeOrStyle && nodeOrStyle.nameStyle ? nodeOrStyle.nameStyle : (nodeOrStyle || {});
   const weight = st.bold ? 'bold ' : (baseWeight || '');
-  const family = st.font ? SERIF_STACK : SANS_STACK;
-  return `${weight}${px}px ${family}`;
+  return `${weight}${px}px ${resolveFamily(st)}`;
 }
 
 // 名称下划线（canvas 无 text-decoration，按文字实测宽度居中画线）

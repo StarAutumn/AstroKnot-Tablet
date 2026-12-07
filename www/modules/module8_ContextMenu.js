@@ -170,7 +170,7 @@ export function showContextMenu(x, y, nodeId) {
 
   // ── 名称属性子菜单：同步勾选状态并收起 ──
   const _ns = getNameStyle(node);
-  document.getElementById('namePropFont').checked = !!_ns.font;
+  document.getElementById('namePropFontFamily').value = _ns.fontFamily || (_ns.font === true ? 'serif' : 'default');
   document.getElementById('namePropBold').checked = !!_ns.bold;
   document.getElementById('namePropUnderline').checked = !!_ns.underline;
   const _propsSubMenu = document.getElementById('namePropsSubMenu');
@@ -631,7 +631,7 @@ export function bindContextMenuEvents() {
       const id = appState.contextTargetId;
       if (!id) return;
       const patch = {
-        font: document.getElementById('namePropFont').checked,
+        fontFamily: document.getElementById('namePropFontFamily').value || 'default',
         bold: document.getElementById('namePropBold').checked,
         underline: document.getElementById('namePropUnderline').checked
       };
@@ -645,9 +645,9 @@ export function bindContextMenuEvents() {
         if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
       }
     });
-    ['namePropFont', 'namePropBold', 'namePropUnderline'].forEach(function (chkId) {
-      const chk = document.getElementById(chkId);
-      if (chk) chk.addEventListener('change', applyNameProps);
+    ['namePropFontFamily', 'namePropBold', 'namePropUnderline'].forEach(function (elId) {
+      const el = document.getElementById(elId);
+      if (el) el.addEventListener('change', applyNameProps);
     });
   }
 
