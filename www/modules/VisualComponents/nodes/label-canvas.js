@@ -73,8 +73,8 @@ export function renderLabelCanvas(text, badge = null, borderColor = null, style 
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 名字文字
-  ctx.fillStyle = '#ffffff';
+  // 名字文字（名称属性自定义色优先）
+  ctx.fillStyle = (style && style.color) || '#ffffff';
   ctx.font = buildNameFont(style, fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

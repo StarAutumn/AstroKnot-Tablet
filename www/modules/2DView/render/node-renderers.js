@@ -125,8 +125,9 @@ export function drawNode(x, y, node, selected = false, alpha = 1, connected = fa
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
-  ctx.fillStyle = selected ? '#000' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff';
+  // 名称自定义色优先（名称属性设置），否则按选中/连接状态配色
   const nameStyle = getNameStyle(node);
+  ctx.fillStyle = nameStyle.color || (selected ? '#000' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff');
   ctx.font = buildNameFont(nameStyle, fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

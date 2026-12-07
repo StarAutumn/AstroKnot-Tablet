@@ -173,6 +173,9 @@ export function showContextMenu(x, y, nodeId) {
   document.getElementById('namePropFontFamily').value = _ns.fontFamily || (_ns.font === true ? 'serif' : 'default');
   document.getElementById('namePropBold').checked = !!_ns.bold;
   document.getElementById('namePropUnderline').checked = !!_ns.underline;
+  const _nsColorInput = document.getElementById('namePropColor');
+  _nsColorInput.value = _ns.color || '#ffffff';
+  _nsColorInput.dataset.value = _ns.color || '';  // 空 = 默认配色
   const _propsSubMenu = document.getElementById('namePropsSubMenu');
   if (_propsSubMenu) _propsSubMenu.style.display = 'none';
 
@@ -633,7 +636,8 @@ export function bindContextMenuEvents() {
       const patch = {
         fontFamily: document.getElementById('namePropFontFamily').value || 'default',
         bold: document.getElementById('namePropBold').checked,
-        underline: document.getElementById('namePropUnderline').checked
+        underline: document.getElementById('namePropUnderline').checked,
+        color: document.getElementById('namePropColor').dataset.value || null
       };
       const ids = id === 'multi' ? Array.from(appState.selectedNodeIds) : [id];
       for (const nid of ids) {
@@ -649,6 +653,20 @@ export function bindContextMenuEvents() {
       const el = document.getElementById(elId);
       if (el) el.addEventListener('change', applyNameProps);
     });
+    // 颜色选择器：input 事件实时更新色块数据态（change 收尾时统一应用并记历史）
+    const nsColorInput = document.getElementById('namePropColor');
+    if (nsColorInput) {
+      nsColorInput.addEventListener('input', function () { this.dataset.value = this.value; });
+      const nsColorClear = document.getElementById('namePropColorClear');
+      if (nsColorClear) {
+        nsColorClear.addEventListener('click', function (e) {
+          e.stopPropagation();
+          nsColorInput.value = '#ffffff';
+          nsColorInput.dataset.value = '';
+          applyNameProps();
+        });
+      }
+    }
   }
 
   document.getElementById('toggleChildrenContextBtn').addEventListener('click', withHistory(function (e) {

@@ -24,9 +24,9 @@ export const NAME_FONT_OPTIONS = [
   { value: 'comic',   label: '圆体·手写', stack: 'Comic Sans MS, "Yuanti SC", "YouYuan", sans-serif' }
 ];
 
-// 读取节点名称样式（未设置时返回默认对象）
+// 读取节点名称样式（未设置时返回默认对象；color=null 表示跟随默认配色）
 export function getNameStyle(node) {
-  return (node && node.nameStyle) || { fontFamily: 'default', bold: false, underline: false };
+  return (node && node.nameStyle) || { fontFamily: 'default', bold: false, underline: false, color: null };
 }
 
 // 按样式解析字族（兼容旧布尔 font:true → serif）
