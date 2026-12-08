@@ -11,6 +11,7 @@ import { showLineTooltip, hideLineTooltip } from './MoveMode/LineTooltip.js';
 import { clearSelected, setSelectedNode, getPrimarySelectedId, updateSelectionUI, deleteSelectedNodes, toggleChildren, startAddConnectionMode, startRemoveConnectionMode, cancelConnectionMode, showToast } from './SelectAndEdit/index.js';
 import { withHistory, history } from './module3_History.js';
 import { activateSplitScreen } from './richEditor/content-io/index.js';
+import { refreshSidebar2DView } from './richEditor/tree-panel/index.js';
 import { removeCardOverlay, removeWebpageOverlay } from './2DView/interaction/index.js';
 
 let contextMenuEventsBound = false;
@@ -647,6 +648,7 @@ export function bindContextMenuEvents() {
         invalidateNodeWidthCache(nid);   // 2D 名称宽度缓存按新样式失效重建
         refreshNodeLabel(nid);           // 3D 名字胶囊纹理重绘（含宽高比自适应）
         if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
+        refreshSidebar2DView();          // 编辑器左侧树面板同步重绘
       }
     });
     ['namePropFontFamily', 'namePropBold', 'namePropUnderline'].forEach(function (elId) {
@@ -657,6 +659,7 @@ export function bindContextMenuEvents() {
     const nsColorInput = document.getElementById('namePropColor');
     if (nsColorInput) {
       nsColorInput.addEventListener('input', function () { this.dataset.value = this.value; });
+      nsColorInput.addEventListener('change', applyNameProps);  // 取色器选色结束 → 应用
       const nsColorClear = document.getElementById('namePropColorClear');
       if (nsColorClear) {
         nsColorClear.addEventListener('click', function (e) {

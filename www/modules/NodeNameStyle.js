@@ -58,3 +58,15 @@ export function drawNameUnderline(ctx, text, cx, cy, px, color) {
   ctx.stroke();
   ctx.restore();
 }
+
+// 名称样式 → DOM 内联 css 附加串（连线标签 .line-label 等 DOM 标签用）
+export function getNameCssText(nameStyle) {
+  const st = nameStyle || {};
+  let css = '';
+  const opt = st.fontFamily && st.fontFamily !== 'default' ? NAME_FONT_OPTIONS.find(o => o.value === st.fontFamily) : null;
+  if (opt) css += `font-family:${opt.stack};`;
+  if (st.bold) css += 'font-weight:bold;';
+  if (st.underline) css += 'text-decoration:underline;';
+  if (st.color) css += `color:${st.color};`;
+  return css;
+}
