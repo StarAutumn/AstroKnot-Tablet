@@ -1,6 +1,6 @@
 // ============================================================
 //  MoveMode / event-bindings / click-handlers.js
-//  3D 鼠标/触摸事件：拖拽节点、长按旋转、非移动模式长按菜单、单击、双击、连线提示
+//  3D 鼠标/触摸事件：拖拽节点、长按旋转、非移动模式右键菜单、单击、双击、连线提示
 //  本模块在 initMoveMode 中最后调用，需要 renderer.domElement 就绪
 //
 //  注意：drag3DNode / drag3DWasMoved 是 shared.js 的 export let，
@@ -18,6 +18,8 @@ import {
   completeConvertChildMode, cancelConvertChildMode
 } from '../../../module8_ContextMenu.js';
 import { openRichEditor } from '../../../richEditor/index.js';
+import { switchProjectWithTransition } from '../../../VisualComponents/projectTransition.js';
+import { resolveLinkedProject } from '../../../TreeData/index.js';
 import { showLineTooltip, hideLineTooltip } from '../../LineTooltip.js';
 import { clearFishboneSegHighlight, highlightFishboneSeg, rebuildFishbone3D, refreshFishboneTrunkPositions, FISHBONE_3D_SCALE, computeFishboneSkeleton3D, trunkPointTo3D, fishboneLayerY } from '../../../Fishbone/render3d.js';
 import { showFishboneContextMenu } from '../../../Fishbone/context-menu.js';
@@ -583,11 +585,11 @@ export function bindClickHandlers() {
     }
   });
 
-  // ---- 非移动模式长按菜单 ----
+  // ---- 非移动模式右键菜单 ----
   rendererDom.addEventListener('contextmenu', e => {
     if (appState.is2DView) return;
     e.preventDefault();
-    // 鱼骨线段长按菜单（2D 在 2DView/interaction/context-menu.js 分发；此处 3D 同款能力）
+    // 鱼骨线段右键菜单（2D 在 2DView/interaction/context-menu.js 分发；此处 3D 同款能力）
     // 任意模式可用（与单击选中一致），命中优先于节点/空白菜单
     mouse.x = (e.clientX / rendererDom.clientWidth) * 2 - 1;
     mouse.y = -(e.clientY / rendererDom.clientHeight) * 2 + 1;
@@ -725,7 +727,7 @@ export function bindClickHandlers() {
     }
     const lineHits = ray.intersectObjects(lineMeshes);
     if (lineHits.length > 0 && lineHits[0].object.userData?.edgeType === 'fishbone') {
-      // 单击只选中：高亮该段（标签/颜色等编辑功能在长按菜单）
+      // 单击只选中：高亮该段（标签/颜色等编辑功能在右键菜单）
       const fud = lineHits[0].object.userData;
       clearFishboneSegHighlight();
       highlightFishboneSeg(fud.trunkId, fud.segId);
@@ -776,6 +778,14 @@ export function bindClickHandlers() {
       const id = getHitNodeId(hits);
       if (id) {
         const node = appState.nodeMap.get(id);
+        // 项目节点双击 → 相机飞向星系核 + 渐黑过渡后切换到对应项目
+        if (node && node.linkedProjectId) {
+          const target = resolveLinkedProject(node);
+          if (!target) { showToast('对应项目已不存在'); return; }
+          if (target.id === appState.currentProjectId) { showToast('已在当前项目中'); return; }
+          switchProjectWithTransition(id, target.id, target.name);
+          return;
+        }
         // 网页节点双击 → 打开内置浏览器加载页面
         if (node && node.displayMode === 'webpage') {
           if (window.AppRunner) {

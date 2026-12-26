@@ -1,5 +1,5 @@
 // ============================================================
-//  模块8：长按菜单与空白菜单（使用 appState）
+//  模块8：右键菜单与空白菜单（使用 appState）
 // ============================================================
 import { appState } from './module0_AppState.js';
 import { saveCurrentProjectData, renderProjectList } from './TreeData/index.js';
@@ -145,10 +145,10 @@ function _createCrossLayerItem(edge, nodeName, layerName, connectedNodeId, curre
   item.appendChild(nameSpan);
   item.appendChild(labelSpan);
 
-  // 点按 → 跳转定位
+  // 左键 → 跳转定位
   item.addEventListener('click', () => _navigateToCrossLayerNode(connectedNodeId));
 
-  // 长按 → 子菜单
+  // 右键 → 子菜单
   item.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -158,7 +158,7 @@ function _createCrossLayerItem(edge, nodeName, layerName, connectedNodeId, curre
   return item;
 }
 
-// ---------- 节点长按菜单 ----------
+// ---------- 节点右键菜单 ----------
 export function showContextMenu(x, y, nodeId) {
   const node = appState.nodeMap.get(nodeId);
   if (!node) return;
@@ -237,7 +237,7 @@ export function showContextMenu(x, y, nodeId) {
   contextMenu.style.top = top + 'px';
   contextMenu.style.visibility = 'visible';
 
-  // “变成根节点”按钮仅在非根节点的长按菜单出现，“变成子节点”按钮仅在根节点的长按菜单出现
+  // “变成根节点”按钮仅在非根节点的右键菜单出现，“变成子节点”按钮仅在根节点的右键菜单出现
   const isRoot = _isRootNode(nodeId);
   const convertRootRow = document.getElementById('convertRootRow');
   if (convertRootRow) convertRootRow.style.display = isRoot ? 'none' : 'flex';
@@ -358,6 +358,7 @@ function applyContextChanges() {
   saveCurrentProjectData();
   if (appState.refresh2DView) appState.refresh2DView();
   if (appState.refreshTreePanel) appState.refreshTreePanel();
+  if (window.refreshNoteLinkColors) window.refreshNoteLinkColors();
 }
 
 // ---------- 判断节点是否为根节点（虚拟根的直接子节点） ----------
@@ -583,6 +584,7 @@ export function bindContextMenuEvents() {
       saveCurrentProjectData();
       if (appState.refresh2DView) appState.refresh2DView();
       if (appState.refreshTreePanel) appState.refreshTreePanel();
+      if (window.refreshNoteLinkColors) window.refreshNoteLinkColors();
     }));
   }
 
@@ -594,12 +596,12 @@ export function bindContextMenuEvents() {
   });
 
   document.addEventListener('click', (e) => {
-    // 检查是否点击在其他模态框内，避免误关闭长按菜单
+    // 检查是否点击在其他模态框内，避免误关闭右键菜单
     const isInModal = e.target.closest('#customConfirmModal, #customPromptModal');
     const isInSubMenu = e.target.closest('#crossLayerSubMenu');
     const isInLineTooltip = e.target.closest('#lineTooltip');
     if (isInModal || isInSubMenu || isInLineTooltip) return;
-    // 如果连线标签框正在显示，不关闭长按菜单（hideContextMenu 会误关标签框）
+    // 如果连线标签框正在显示，不关闭右键菜单（hideContextMenu 会误关标签框）
     const lt = document.getElementById('lineTooltip');
     if (lt && lt.style.display === 'block') return;
     

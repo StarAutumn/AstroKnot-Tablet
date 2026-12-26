@@ -3,6 +3,9 @@
 // ============================================================
 
 import { state } from '../shared-state.js';
+import { appState } from '../../module0_AppState.js';
+import { switchProjectWithTransition } from '../../VisualComponents/projectTransition.js';
+import { resolveLinkedProject } from '../../TreeData/index.js';
 import { toolbarDock, ckContainer } from '../dom-refs.js';
 import { showTinyImageContextMenu, showFileLinkContextMenu, insertTinyFileFromFile, insertTinyImage } from '../images-files.js';
 import { syncLineNumbersDebounced } from './code-blocks.js';
@@ -30,7 +33,7 @@ export function bindEditorPostInit(editors) {
       if (editorDoc) {
         editorDoc.addEventListener('contextmenu', function (e) {
           if (!body.contains(e.target)) return;
-          // 内嵌脑图块：长按菜单由块内 canvas 自绘（capture 阶段先于块内监听，这里直接放行）
+          // 内嵌脑图块：右键菜单由块内 canvas 自绘（capture 阶段先于块内监听，这里直接放行）
           if (e.target.closest && e.target.closest('.mindmap-embed')) return;
           let overlayImg = e.target.closest('.oly-img-item');
           if (overlayImg) return;
@@ -48,7 +51,7 @@ export function bindEditorPostInit(editors) {
             showFileLinkContextMenu(fileLink, e);
             return;
           }
-          // 表格：放行给 TinyMCE table 插件原生长按菜单（单元格属性/行列操作/合并拆分单元格）
+          // 表格：放行给 TinyMCE table 插件原生右键菜单（单元格属性/行列操作/合并拆分单元格）
           if (e.target.closest && e.target.closest('table')) return;
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -489,6 +492,13 @@ export function bindEditorPostInit(editors) {
           e.preventDefault();
           let nodeId = noteLink.getAttribute('data-node-id');
           if (nodeId) {
+            // 项目星系节点链接 → 切换到对应项目（不打开该节点笔记）
+            const node = appState.nodeMap?.get(nodeId);
+            if (node && node.linkedProjectId) {
+              const target = resolveLinkedProject(node);
+              switchProjectWithTransition(nodeId, target ? target.id : node.linkedProjectId, target?.name || node.name || '');
+              return;
+            }
             // 动态导入避免循环依赖
             import('../index.js').then(function (m) {
               if (m.openRichEditor) m.openRichEditor(nodeId);

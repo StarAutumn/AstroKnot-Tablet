@@ -7,6 +7,8 @@
 import { appState } from '../../module0_AppState.js';
 import { setSelectedNode, clearSelected, showToast } from '../../SelectAndEdit/index.js';
 import { openRichEditor } from '../index.js';
+import { switchProjectWithTransition } from '../../VisualComponents/projectTransition.js';
+import { resolveLinkedProject } from '../../TreeData/index.js';
 import { showContextMenu, hideContextMenu, showBlankContextMenu, hideBlankContextMenu } from '../../module8_ContextMenu.js';
 import { instances, createState, getActiveState, getWindowListenersInited, setWindowListenersInited, getDraggingInstanceId, setDraggingInstanceId } from './share.js';
 import { drawSidebar2D, toggleSidebarCollapse } from './render.js';
@@ -130,6 +132,14 @@ export function initSidebar2DViewForTarget(containerId, canvasId) {
   const openNodeFromHit = (hit) => {
     if (!hit?.id) return;
     const node = appState.nodeMap.get(hit.id);
+    // 项目节点双击 → 渐黑过渡后切换到对应项目
+    if (node && node.linkedProjectId) {
+      const target = resolveLinkedProject(node);
+      if (!target) { showToast('对应项目已不存在'); return; }
+      if (target.id === appState.currentProjectId) { showToast('已在当前项目中'); return; }
+      switchProjectWithTransition(hit.id, target.id, target.name);
+      return;
+    }
     // 网页节点双击 → 打开内置浏览器加载页面
     if (node && node.displayMode === 'webpage') {
       if (window.AppRunner) {
@@ -307,7 +317,7 @@ export function initSidebar2DViewForTarget(containerId, canvasId) {
   if (!window._sidebarRefreshStarted) {
     window._sidebarRefreshStarted = true;
     // 帧率控制：与 3D 主循环一致，锁 90fps，空闲 30s 后降至 50fps
-    const _TARGET_INTERVAL = 1000 / 50; // [tablet-trim] 平板锁 50fps
+    const _TARGET_INTERVAL = 1000 / 90;
     const _IDLE_INTERVAL = 1000 / 50;
     const _IDLE_THRESHOLD = 30000;
     let _lastSidebarFrame = 0;
