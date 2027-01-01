@@ -56,6 +56,7 @@ import { initRichEditor } from './modules/richEditor/index.js';
 // ---------- 模块11：快速笔记 ----------
 import { initQuickNotes } from './modules/module11_QuickNotes.js';
 import { initGlobalTooltip } from './modules/UI/tooltip.js';
+import { initNodeWheelMenu } from './modules/UI/NodeWheelMenu.js';
 
 // ---------- 模块12：UI事件绑定 ----------
 import {
@@ -123,6 +124,7 @@ bindFullscreenAndTab();
 initUITheme();
 bindToolbarButtons();
 initGlobalTooltip();
+initNodeWheelMenu();
 bindResize();
 bindSearch();
 bindGlobalSearch();

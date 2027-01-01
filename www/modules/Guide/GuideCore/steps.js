@@ -201,18 +201,17 @@ export const STEPS = [
   },
 
   // ================================================================
-  //  第 8 步：删除连线（两种方法）
+  //  第 8 步：删除连线
   // ================================================================
   {
     id: 'deleteConnection',
-    title: '删除连线（两种方法）',
+    title: '删除连线',
     html: `
       <p style="font-size:14px;line-height:1.7;color:#cde;">
-        <strong style="color:#0ff;">操作（任选一种删除刚建的连线）：</strong>
+        <strong style="color:#0ff;">操作（删除刚建的连线）：</strong>
       </p>
       <div style="font-size:13px;color:#cde;line-height:1.8;margin-top:4px;">
-        <p style="margin:4px 0;"><span style="color:#0ff;">方法一</span>：长按已连接的节点 → 点击「 删除连线」→ 点目标节点</p>
-        <p style="margin:8px 0 0 0;"><span style="color:#0ff;">方法二</span>：点击场景中任一连线标签 → 弹出菜单 →「 删除此连线」</p>
+        <p style="margin:4px 0;"><span style="color:#0ff;">方法</span>：点击场景中任一连线标签 → 弹出菜单 →「 删除此连线」</p>
       </div>
       <p style="font-size:12px;color:#8af;margin-top:10px;">
         等待你删除刚创建的连线...
@@ -221,7 +220,7 @@ export const STEPS = [
     type: 'action',
     waitFor: 'connectionRemoved',
     unlockControls: true,
-    hint3D: '长按节点→删除连线→点目标',
+    hint3D: '点击连线→删除此连线',
   },
 
   // ================================================================
@@ -690,8 +689,8 @@ if (window.__TABLET__) {
         hint3D: '长按→添加连线→点目标',
       },
       deleteConnection: {
-        html: `<p style="font-size:14px;line-height:1.7;color:#cde;"><strong style="color:#0ff;"> 操作（任选一种删除刚建的连线）：</strong></p><div style="font-size:13px;color:#cde;line-height:1.8;margin-top:4px;"><p style="margin:4px 0;"><span style="color:#0ff;">方法一</span>：长按已连接的节点 → 点击「 删除连线」→ 点击目标节点</p><p style="margin:8px 0 0 0;"><span style="color:#0ff;">方法二</span>：点击场景中任一连线标签 → 弹出菜单 →「 删除此连线」</p></div><p style="font-size:12px;color:#8af;margin-top:10px;">⏳ 等待你删除刚创建的连线...</p>`,
-        hint3D: '长按节点→删除连线→点目标',
+        html: `<p style="font-size:14px;line-height:1.7;color:#cde;"><strong style="color:#0ff;"> 操作（删除刚建的连线）：</strong></p><div style="font-size:13px;color:#cde;line-height:1.8;margin-top:4px;"><p style="margin:4px 0;"><span style="color:#0ff;">方法</span>：点击场景中任一连线标签 → 弹出菜单 →「 删除此连线」</p></div><p style="font-size:12px;color:#8af;margin-top:10px;">⏳ 等待你删除刚创建的连线...</p>`,
+        hint3D: '点击连线→删除此连线',
       },
       switchTo2D: {
         html: `<p style="font-size:14px;line-height:1.7;color:#cde;"><strong style="color:#0ff;"> 操作：点击任务栏中的「2D」按钮</strong></p><p style="font-size:12px;color:#9ab;margin-top:6px;">2D 模式以思维导图方式排列节点，更适合梳理层级结构和批量操作。</p><p style="font-size:12px;color:#8af;margin-top:8px;">⏳ 点击「2D」切换到 2D 视图...</p>`,
